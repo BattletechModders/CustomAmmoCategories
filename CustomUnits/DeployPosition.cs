@@ -69,6 +69,7 @@ namespace CustomUnits {
         if (DeployManualHelper.NeedSpawnProtection == false) { return; }
         if (actor.IsDeployDirector()) { return; }
         if (actor.IsAvailableThisPhase == false) { return; }
+        if (actor.Combat.TurnDirector.CurrentRound <= DeployManualHelper.DeployRound) { return; }
         DeployManualHelper.NeedSpawnProtection = false;
         foreach (AbstractActor unit in actor.Combat.AllActors) {
           if (unit.IsDeployDirector()) { continue; }
@@ -338,6 +339,7 @@ namespace CustomUnits {
     public static AbstractActor deployDirector { get; set; } = null;
     public static void Clean() { deployDirector = null; }
     public static bool NeedSpawnProtection { get; set; } = false;
+    public static int DeployRound { get; set; } = -1;
     public static void Deploy(CombatHUD HUD, List<DeployPosition> positions) {
       if(originalSpawnMethod == SpawnUnitMethodType.ViaLeopardDropship) {
         DeployDropShip(HUD, positions);
@@ -451,6 +453,7 @@ namespace CustomUnits {
         }
         if (Core.Settings.DeployManualSpawnProtection) {
           NeedSpawnProtection = true;
+          DeployRound = HUD.Combat.TurnDirector.CurrentRound;
           foreach (AbstractActor unit in HUD.Combat.AllActors) {
             if (unit.IsDeployDirector()) { continue; }
             unit.addSpawnProtection(2,"manual deploy");
@@ -2026,6 +2029,7 @@ namespace CustomUnits {
     public static bool Prefix(PlayerLanceSpawnerGameLogic __instance) {
       Log.Combat?.TWL(0, "PlayerLanceSpawnerGameLogic.OnEnterActive");
       DeployManualHelper.NeedSpawnProtection = false;
+      DeployManualHelper.DeployRound = -1;
       //DeployManualHelper.IsInManualSpawnSequence = false;
       if (__instance.teamDefinitionGuid != __instance.Combat.LocalPlayerTeamGuid) { return true; }
       if (__instance.Combat.ActiveContract.isManualSpawn() == false) { return true; }
