@@ -720,4 +720,29 @@ namespace CustomUnits {
       return;
     }
   }
+
+  [HarmonyPatch(typeof(MechDisplacementSequence))]
+  [HarmonyPatch("OnComplete")]
+  public static class MechDisplacementSequence_OnComplete
+  {
+    public static void Postfix(MechDisplacementSequence __instance)
+    {
+      try
+      {
+        Mech mech = __instance.OwningMech;
+        if (mech is not { AutoBrace: true } || !mech.HasBegunActivation || mech.HasActivatedThisRound || mech.IsDead || mech.IsFlaggedForDeath)
+        {
+          return;
+        }
+
+        Log.Combat?.TWL(0, $"MechDisplacementSequence.OnComplete {mech.PilotableActorDef.ChassisID} - AutoBrace set during displacement, ending activation");
+        mech.Combat.MessageCenter.PublishMessage(new AddSequenceToStackMessage(mech.DoneWithActor()));
+      }
+      catch (Exception e)
+      {
+        Log.ECombat?.TWL(0, e.ToString(), true);
+        MechDisplacementSequence.logger.LogException(e);
+      }
+    }
+  }
 }

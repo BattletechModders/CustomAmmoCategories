@@ -506,6 +506,8 @@ namespace CustAmmoCategories {
           if (weapon.isCantNormalFire()) { continue; };
           List<AmmoModePair> FiringMethods = weapon.getAvaibleFiringMethods();
           if (FiringMethods.Count == 0) { continue; }
+          AmmoModePair currentAmmoMode = weapon.getCurrentAmmoMode();
+          bool selected = false;
           foreach (AmmoModePair ammoMode in FiringMethods) {
             weapon.ApplyAmmoMode(ammoMode);
             if (weapon.CanFire == false) { continue; }
@@ -513,12 +515,18 @@ namespace CustAmmoCategories {
             if (weapon.MaxRange < nearestDistance) { continue; }
             if (weapon.AOECapable() && (weapon.AOERange() > CustomAmmoCategories.Epsilon)) {
               AOEweapons.Add(weapon);
+              selected = true;
               break;
             }
             if (weapon.InstallMineField()) {
               MFweapons.Add(weapon);
+              selected = true;
               break;
             }
+          }
+          // HAve to reset mode or the weapons can get stuck in the last considered if none was chosen
+          if (!selected) {
+            weapon.ApplyAmmoMode(currentAmmoMode);
           }
         }
         List<Weapon> weaponsList = new List<Weapon>();
