@@ -578,9 +578,9 @@ namespace Sheepy.BattleTechMod.AttackImprovementMod {
     }
 
     [HarmonyPriority(Priority.VeryHigh)]
-    public static void RecordBuildingDamage(BattleTech.Building __instance, float totalArmorDamage) {
+    public static void RecordBuildingDamage(BattleTech.Building __instance, float totalDamage) {
       try {
-        RecordUnitDamage(BuildingLocation.Structure.ToString(), totalArmorDamage, 0, __instance.CurrentStructure);
+        RecordUnitDamage(BuildingLocation.Structure.ToString(), totalDamage, 0, __instance.CurrentStructure);
       } catch (Exception e) { CustomAmmoCategoriesLog.Log.LogWrite("AIM exception:" + e.ToString() + "\n", true); }
     }
 #else
